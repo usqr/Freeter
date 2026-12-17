@@ -19,16 +19,17 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: npm
 
       - name: Install Deps
-        run: yarn install
+        run: npm ci
 
       - name: Compile
-        run: yarn run prod
+        run: npm run prod
 
       - name: Package App and Draft New Release
-        run: yarn run cd:package-draft
+        run: npm run cd:package-draft
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -40,16 +41,17 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: npm
 
       - name: Install Deps
-        run: yarn install
+        run: npm ci
 
       - name: Compile
-        run: yarn run prod
+        run: npm run prod
 
       - name: Package App and Draft New Release
-        run: yarn run cd:package-draft
+        run: npm run cd:package-draft
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -61,15 +63,16 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: npm
 
       - name: Install Deps
-        run: yarn install
+        run: npm ci
 
       - name: Compile
-        run: yarn run prod
+        run: npm run prod
 
       - name: Package App and Draft New Release
-        run: yarn run cd:package-draft
+        run: npm run cd:package-draft
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

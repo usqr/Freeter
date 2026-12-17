@@ -17,19 +17,20 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: npm
 
       - name: Install Deps
-        run: yarn install
+        run: npm ci
 
       - name: Run Tests
-        run: yarn run test
+        run: npm run test
 
       - name: Compile
-        run: yarn run prod
+        run: npm run prod
 
       - name: Run Linter
-        run: yarn run lint
+        run: npm run lint
 
       - name: Run Type-checking for Tests
-        run: yarn run test:typecheck
+        run: npm run test:typecheck

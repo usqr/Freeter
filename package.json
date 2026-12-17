@@ -7,16 +7,19 @@
   "author": "Alex Kaul",
   "license": "GPL-3.0-or-later",
   "description": "Organizer For Those Who Do",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
-    "dev": "cross-env REACT_DEVTOOLS=enabled yarn run dev:react-devtools",
-    "dev:react-devtools": "concurrently \"react-devtools\" \"yarn run dev:no-react-devtools\"",
-    "dev:no-react-devtools": "rimraf build && yarn run dev:assets && yarn run dev:preload && concurrently --names \"RENDERER,MAIN,RUN\" -c \"blue.bold,magenta.bold,green.bold\" \"yarn run dev:renderer\" \"yarn run dev:main\" \"yarn run dev:run\"",
+    "dev": "cross-env REACT_DEVTOOLS=enabled npm run dev:react-devtools",
+    "dev:react-devtools": "concurrently \"react-devtools\" \"npm run dev:no-react-devtools\"",
+    "dev:no-react-devtools": "rimraf build && npm run dev:assets && npm run dev:preload && concurrently --names \"RENDERER,MAIN,RUN\" -c \"blue.bold,magenta.bold,green.bold\" \"npm run dev:renderer\" \"npm run dev:main\" \"npm run dev:run\"",
     "dev:assets": "copyfiles --up 1 src/assets/**/* build/",
     "dev:preload": "cross-env NODE_ENV=development webpack --config webpack.preload.config.js",
     "dev:renderer": "cross-env NODE_ENV=development webpack-dev-server --config webpack.renderer.config.js",
     "dev:main": "cross-env NODE_ENV=development webpack --watch --config webpack.main.config.js",
     "dev:run": "cross-env NODE_ENV=development nodemon --on-change-only --watch build/main.js --exec \"sleep 3 && electron ./build/main.js\"",
-    "prod": "rimraf build && yarn run prod:assets && concurrently --names \"RENDERER,MAIN,PRELOAD\" -c \"blue.bold,magenta.bold,green.bold\" \"yarn run prod:renderer\" \"yarn run prod:main\" \"yarn run prod:preload\"",
+    "prod": "rimraf build && npm run prod:assets && concurrently --names \"RENDERER,MAIN,PRELOAD\" -c \"blue.bold,magenta.bold,green.bold\" \"npm run prod:renderer\" \"npm run prod:main\" \"npm run prod:preload\"",
     "prod:assets": "copyfiles --up 1 src/assets/**/* build/",
     "prod:preload": "cross-env NODE_ENV=production webpack --config webpack.preload.config.js",
     "prod:renderer": "cross-env NODE_ENV=production webpack --config webpack.renderer.config.js",
@@ -29,11 +32,12 @@
     "test:typecheck:common": "tsc --project ./tests/common/tsconfig.json --noEmit",
     "test:typecheck:main": "tsc --project ./tests/main/tsconfig.json --noEmit",
     "test:typecheck:renderer": "tsc --project ./tests/renderer/tsconfig.json --noEmit",
-    "test:typecheck": "concurrently --names \"RENDERER,MAIN,COMMON\" -c \"blue.bold,magenta.bold,green.bold\" \"yarn run test:typecheck:renderer\" \"yarn run test:typecheck:main\" \"yarn run test:typecheck:common\"",
+    "test:typecheck": "concurrently --names \"RENDERER,MAIN,COMMON\" -c \"blue.bold,magenta.bold,green.bold\" \"npm run test:typecheck:renderer\" \"npm run test:typecheck:main\" \"npm run test:typecheck:common\"",
     "lint": "eslint \"{src,tests}/**/*.{ts,tsx}\"",
     "lint:fix": "eslint \"{src,tests}/**/*.{ts,tsx}\" --fix",
-    "cd:package-draft": "yarn run package",
-    "draft-release": "yarn version && git push && git push --tags"
+    "cd:package-draft": "npm run package",
+    "draft-release": "npm version",
+    "postversion": "git push && git push --tags"
   },
   "devDependencies": {
     "@eslint/js": "^9.5.0",
@@ -52,7 +56,7 @@
     "copyfiles": "^2.4.1",
     "cross-env": "^7.0.3",
     "css-loader": "^7.1.2",
-    "electron": "^35.1.5",
+    "electron": "^45.8.1",
     "electron-builder": "^26.0.12",
     "eslint": "^9.5.0",
     "eslint-plugin-jest-dom": "^5.4.0",
