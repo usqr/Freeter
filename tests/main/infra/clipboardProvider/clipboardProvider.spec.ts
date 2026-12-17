@@ -35,9 +35,10 @@ describe('ClipboardProvider', () => {
 
       await clipboardProvider.writeBookmark('Title', 'https://example.com/');
 
-      expect(ClipboardItem).toBeCalledWith({ 'electron application/bookmark': { title: 'Title', url: 'https://example.com/' } });
-      expect(clipboard.write).toBeCalledTimes(1);
-      expect(clipboard.writeText).not.toBeCalled();
+      expect(ClipboardItem).toHaveBeenCalledWith({ 'electron application/bookmark': { title: 'Title', url: 'https://example.com/' } });
+      expect(clipboard.write).toHaveBeenCalledTimes(1);
+      expect(clipboard.write).toHaveBeenCalledWith([jest.mocked(ClipboardItem).mock.instances[0]]);
+      expect(clipboard.writeText).not.toHaveBeenCalled();
     })
 
     it('should write the url as text on linux', async () => {
@@ -45,8 +46,8 @@ describe('ClipboardProvider', () => {
 
       await clipboardProvider.writeBookmark('Title', 'https://example.com/');
 
-      expect(clipboard.writeText).toBeCalledWith('https://example.com/');
-      expect(clipboard.write).not.toBeCalled();
+      expect(clipboard.writeText).toHaveBeenCalledWith('https://example.com/');
+      expect(clipboard.write).not.toHaveBeenCalled();
     })
   })
 
@@ -56,7 +57,7 @@ describe('ClipboardProvider', () => {
 
       await clipboardProvider.writeText('some text');
 
-      expect(clipboard.writeText).toBeCalledWith('some text');
+      expect(clipboard.writeText).toHaveBeenCalledWith('some text');
     })
   })
 })

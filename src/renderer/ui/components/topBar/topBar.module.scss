@@ -5,18 +5,16 @@
 
 .top-bar {
   display: flex;
-  position: fixed;
   z-index: 3;
   background-color: var(--freeter-topBarBackground);
+  border-top: 1px solid var(--freeter-topBarBorder);
   border-bottom: 1px solid var(--freeter-topBarBorder);
-  top: 0;
-  right: 0;
 }
 
 .top-bar-section {
   box-sizing: border-box;
-  padding: 0 12px;
-  height: 36px;
+  padding: 12px;
+  height: 60px;
   display: flex;
   &:not(:last-child) {
     border-right: 1px solid var(--freeter-topBarBorder);
@@ -29,9 +27,15 @@
 
 .top-bar-palette-section {
   z-index: 1;
+  flex-shrink: 0;
 }
 
 .top-bar-shelf-section {
   flex-grow: 1;
   position: relative;
+}
+
+.project-switcher {
+  height: 36px;
+  margin-right: 12px;
 }

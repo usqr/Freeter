@@ -7,8 +7,8 @@ import { WidgetLayoutItemComponent } from '@/ui/components/worktable/widgetLayou
 import WidgetLayoutItemGhost from '@/ui/components/worktable/widgetLayout/widgetLayoutItemGhost';
 import { WidgetLayoutViewModel, WidgetLayoutProps } from '@/ui/components/worktable/widgetLayout/widgetLayoutViewModel';
 import clsx from 'clsx';
-import { memo, useRef } from 'react';
-import * as styles from './widgetLayout.module.scss';
+import { memo } from 'react';
+import styles from './widgetLayout.module.scss';
 import { InAppNote } from '@/ui/components/basic/inAppNote';
 import { SvgIcon } from '@/ui/components/basic/svgIcon';
 import { editMode24Svg } from '@/ui/assets/images/appIcons';
@@ -23,13 +23,12 @@ export function createWidgetLayoutComponent({
   useWidgetLayoutViewModel
 }: Deps) {
   function WidgetLayoutComponent(props: WidgetLayoutProps) {
-    const layoutEl = useRef<HTMLDivElement>(null);
-
     const {
       componentMounted,
       env,
       isVisible,
       isEditMode,
+      viewportElRef,
       viewportSize,
       viewLayoutItems,
       resizingItem,
@@ -47,18 +46,18 @@ export function createWidgetLayoutComponent({
       onItemResize,
       onItemResizeEnd,
       onContextMenu,
-    } = useWidgetLayoutViewModel(layoutEl, props);
+    } = useWidgetLayoutViewModel(props);
 
-    return componentMounted ? (<>
+    return componentMounted.current ? (<>
       {isVisible && showNoWidgetsNote && (
         !isEditMode
         ? <InAppNote className={styles['no-widgets']}>
             {'The workflow is empty. Enable Edit Mode with '}
             <SvgIcon svg={editMode24Svg} className={styles['edit-mode-icon']} />
-            {' button at the Top Bar to edit it.'}
+            {' button above (or under the Edit menu) to edit it.'}
           </InAppNote>
         : <InAppNote className={styles['no-widgets']}>
-            {'Click or drag a widget from the Add/Paste Widget at the Top Bar to add it to the workflow.'}
+            {'Click or drag a widget from the Add/Paste Widget above to add it to the workflow.'}
           </InAppNote>
       )}
       <div
@@ -67,10 +66,10 @@ export function createWidgetLayoutComponent({
         onDragLeave={onDragLeave}
         onDragOver={onDragOver}
         onDrop={onDrop}
-        ref={layoutEl}
+        ref={viewportElRef as React.RefObject<HTMLDivElement | null>}
         onContextMenu={onContextMenu}
         data-testid="widget-layout"
-        {...{ inert: !isVisible ? '' : undefined }}
+        {...{ inert: !isVisible ? true : undefined }}
       >
         { ghostItemRect && <WidgetLayoutItemGhost
           w={ghostItemRect.w}
@@ -79,7 +78,7 @@ export function createWidgetLayoutComponent({
           y={ghostItemRect.y}
           viewportSize={viewportSize}
         />}
-        {env && viewLayoutItems?.map(layoutItem => (
+        { env && viewLayoutItems?.map(layoutItem => (
           <WidgetLayoutItem
             key={layoutItem.id}
             id={layoutItem.id}
@@ -90,7 +89,7 @@ export function createWidgetLayoutComponent({
             env={env}
             widgetId={layoutItem.widgetId}
             viewportSize={viewportSize}
-            viewportElRef={layoutEl}
+            viewportElRef={viewportElRef}
             resizingMinSize={resizingItem?.minSize}
             isEditable={isEditMode}
             isDragging={layoutItem.id===dndDraggingLayoutItemId}
@@ -105,7 +104,7 @@ export function createWidgetLayoutComponent({
     </>) : (
       <div
         className={styles.widgetLayout}
-        ref={layoutEl}
+        ref={viewportElRef as React.RefObject<HTMLDivElement | null>}
       />
     )
 

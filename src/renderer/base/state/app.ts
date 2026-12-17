@@ -46,16 +46,15 @@ export function initAppStateWidgets(appState: AppState): AppState {
 
 export function createPersistentAppState(appState: AppState) {
   const { copy, dragDrop, editMode, palette, memSaver, modalScreens, worktable, ...persistentUi } = appState.ui
-  const { widgetTypes, /* widgets, */...persistentEntities } = appState.entities;
+  const { widgetTypes, widgets, ...persistentEntities } = appState.entities;
   return {
-    // entities: {
-    //   ...persistentEntities,
-    //   widgets: mapEntityCollection(widgets, widget => {
-    //     const { ...persistentWidget } = widget;
-    //     return persistentWidget
-    //   })
-    // },
-    entities: persistentEntities,
+    entities: {
+      ...persistentEntities,
+      widgets: mapEntityCollection(widgets, widget => {
+        const { exposedApi, ...persistentWidget } = widget;
+        return persistentWidget
+      })
+    },
     ui: persistentUi
   }
 }
@@ -77,7 +76,23 @@ export function mergeAppStateWithPersistentAppState(
     },
     ui: {
       ...appState.ui,
-      ...persistentAppState.ui
+      ...persistentAppState.ui,
+      appConfig: {
+        ...appState.ui.appConfig,
+        ...persistentAppState.ui.appConfig,
+      },
+      apps: {
+        ...appState.ui.apps,
+        ...persistentAppState.ui.apps,
+      },
+      projectSwitcher: {
+        ...appState.ui.projectSwitcher,
+        ...persistentAppState.ui.projectSwitcher,
+      },
+      shelf: {
+        ...appState.ui.shelf,
+        ...persistentAppState.ui.shelf,
+      },
     }
   }
 }

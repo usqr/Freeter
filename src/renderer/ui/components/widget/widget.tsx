@@ -5,7 +5,7 @@
 
 import { ActionBar } from '@/ui/components/basic/actionBar';
 import { WidgetProps, WidgetViewModelHook } from '@/ui/components/widget/widgetViewModel';
-import * as styles from './widget.module.scss';
+import styles from './widget.module.scss';
 import clsx from 'clsx';
 import { memo } from 'react';
 
@@ -56,7 +56,7 @@ export function createWidgetComponent({
           className={styles['widget-header-action-bar']}
         ></ActionBar>
       </div>
-      <div className={styles['widget-body']} data-widget-context="" {...{ inert: editMode ? '' : undefined }}>
+      <div className={styles['widget-body']} data-widget-context="" {...{ inert: editMode ? true : undefined }}>
         <WidgetComp id={widget.id} env={env} settings={widget.settings} widgetApi={widgetApi} sharedState={sharedState}></WidgetComp>
       </div>
     </div>
