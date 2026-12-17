@@ -19,7 +19,7 @@ Check out the [download page][download] for the latest ready-to-use installers f
 ## Run From Source Code
 
 Prerequisites (for building the app, not needed for running):
-- [NodeJS](https://nodejs.org/en)
+- [NodeJS](https://nodejs.org/en) 22.12 or later
 - npm (comes with NodeJS)
 
 Steps:

@@ -7,6 +7,9 @@
   "author": "Alex Kaul",
   "license": "GPL-3.0-or-later",
   "description": "Organizer For Those Who Do",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "dev": "cross-env REACT_DEVTOOLS=enabled npm run dev:react-devtools",
     "dev:react-devtools": "concurrently \"react-devtools\" \"npm run dev:no-react-devtools\"",
@@ -33,7 +36,8 @@
     "lint": "eslint \"{src,tests}/**/*.{ts,tsx}\"",
     "lint:fix": "eslint \"{src,tests}/**/*.{ts,tsx}\" --fix",
     "cd:package-draft": "npm run package",
-    "draft-release": "npm version && git push && git push --tags"
+    "draft-release": "npm version",
+    "postversion": "git push && git push --tags"
   },
   "devDependencies": {
     "@eslint/js": "^9.5.0",
