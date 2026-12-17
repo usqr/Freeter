@@ -4,8 +4,8 @@
  */
 
 import { render, screen, fireEvent, within } from '@testing-library/react';
-import { createPaletteComponent } from '@/ui/components/topBar/palette/palette';
-import { createPaletteViewModelHook } from '@/ui/components/topBar/palette/paletteViewModel';
+import { createPaletteComponent, PalettePropsPos } from '@/ui/components/palette/palette';
+import { createPaletteViewModelHook } from '@/ui/components/palette/paletteViewModel';
 import { createDragEndUseCase } from '@/application/useCases/dragDrop/dragEnd';
 import { createDragWidgetFromPaletteUseCase } from '@/application/useCases/dragDrop/dragWidgetFromPalette';
 import { createAppStateHook } from '@/ui/hooks/appState';
@@ -20,7 +20,8 @@ import { fixtureWidgetA, fixtureWidgetB, fixtureWidgetC, fixtureWidgetD } from '
 import { fixtureWidgetTypeA } from '@tests/base/fixtures/widgetType';
 
 async function setup(
-  appState: AppState
+  appState: AppState,
+  palettePos = PalettePropsPos.TabBar
 ) {
   const [appStore, appStoreForUi] = await fixtureAppStore(appState);
   const useAppState = createAppStateHook(appStoreForUi);
@@ -49,7 +50,7 @@ async function setup(
     usePaletteViewModel
   })
   const comp = render(
-    <Palette/>
+    <Palette pos={palettePos}/>
   );
 
   return {
@@ -259,14 +260,14 @@ describe('<Palette />', () => {
 
     fireEvent.dragStart(elDrag);
 
-    expect(dragWidgetFromPaletteUseCase).toBeCalledTimes(1);
-    expect(dragWidgetFromPaletteUseCase).toBeCalledWith({'widgetTypeId': dragItemId});
-    expect(dragEndUseCase).toBeCalledTimes(0);
+    expect(dragWidgetFromPaletteUseCase).toHaveBeenCalledTimes( 1);
+    expect(dragWidgetFromPaletteUseCase).toHaveBeenCalledWith({'widgetTypeId': dragItemId});
+    expect(dragEndUseCase).toHaveBeenCalledTimes( 0);
 
     fireEvent.dragEnd(elDrag);
 
-    expect(dragWidgetFromPaletteUseCase).toBeCalledTimes(1);
-    expect(dragEndUseCase).toBeCalledTimes(1);
+    expect(dragWidgetFromPaletteUseCase).toHaveBeenCalledTimes( 1);
+    expect(dragEndUseCase).toHaveBeenCalledTimes( 1);
   });
 
   it('should call right use case with right params, when clicking item on the Add Widget list', async () => {
@@ -300,12 +301,12 @@ describe('<Palette />', () => {
     const palAdd = screen.getByTestId('palette-add');
     const elClick = within(palAdd).queryAllByRole('listitem')[1];
 
-    expect(addWidgetToWorkflowUseCase).toBeCalledTimes(0);
+    expect(addWidgetToWorkflowUseCase).toHaveBeenCalledTimes( 0);
 
     fireEvent.click(elClick);
 
-    expect(addWidgetToWorkflowUseCase).toBeCalledTimes(1);
-    expect(addWidgetToWorkflowUseCase).toBeCalledWith(widgetTypeId, workflowId);
+    expect(addWidgetToWorkflowUseCase).toHaveBeenCalledTimes( 1);
+    expect(addWidgetToWorkflowUseCase).toHaveBeenCalledWith(widgetTypeId, workflowId);
   });
 
   it('should call right use cases with right params, when start/end dragging item from the Paste Widget list', async () => {
@@ -343,14 +344,14 @@ describe('<Palette />', () => {
 
     fireEvent.dragStart(elDrag);
 
-    expect(dragWidgetFromPaletteUseCase).toBeCalledTimes(1);
-    expect(dragWidgetFromPaletteUseCase).toBeCalledWith({'widgetCopyId': widgetB.id});
-    expect(dragEndUseCase).toBeCalledTimes(0);
+    expect(dragWidgetFromPaletteUseCase).toHaveBeenCalledTimes( 1);
+    expect(dragWidgetFromPaletteUseCase).toHaveBeenCalledWith({'widgetCopyId': widgetB.id});
+    expect(dragEndUseCase).toHaveBeenCalledTimes( 0);
 
     fireEvent.dragEnd(elDrag);
 
-    expect(dragWidgetFromPaletteUseCase).toBeCalledTimes(1);
-    expect(dragEndUseCase).toBeCalledTimes(1);
+    expect(dragWidgetFromPaletteUseCase).toHaveBeenCalledTimes( 1);
+    expect(dragEndUseCase).toHaveBeenCalledTimes( 1);
   });
 
   it('should call right use case with right params, when clicking item on the Paste Widget list', async () => {
@@ -393,12 +394,12 @@ describe('<Palette />', () => {
     const palPaste = screen.getByTestId('palette-paste');
     const elClick = within(palPaste).queryAllByRole('listitem')[1];
 
-    expect(pasteWidgetToWorkflowUseCase).toBeCalledTimes(0);
+    expect(pasteWidgetToWorkflowUseCase).toHaveBeenCalledTimes( 0);
 
     fireEvent.click(elClick);
 
-    expect(pasteWidgetToWorkflowUseCase).toBeCalledTimes(1);
-    expect(pasteWidgetToWorkflowUseCase).toBeCalledWith(widgetB.id, workflowId);
+    expect(pasteWidgetToWorkflowUseCase).toHaveBeenCalledTimes( 1);
+    expect(pasteWidgetToWorkflowUseCase).toHaveBeenCalledWith(widgetB.id, workflowId);
   });
 
 })

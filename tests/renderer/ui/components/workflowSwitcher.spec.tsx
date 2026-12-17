@@ -17,8 +17,18 @@ import { createAddWorkflowUseCase } from '@/application/useCases/workflowSwitche
 import userEvent from '@testing-library/user-event';
 import { fixtureWorktableNotResizing, fixtureWorktableResizingItem } from '@tests/base/state/fixtures/worktable';
 import { createCreateWorkflowSubCase } from '@/application/useCases/workflow/subs/createWorkflow';
+import { EditTogglePos, ProjectSwitcherPos } from '@/base/state/ui';
 
 const newWorkflowId = 'NEW-WORKFLOW-ID';
+
+const strEditModeToggle = 'Edit Mode Toggle';
+const strProjectSwitcher = 'Project Switcher';
+const strManageProjectsButton = 'Manage Projects Button';
+const strPalette = 'Palette';
+const mockEditModeToggle = () => <div>{strEditModeToggle}</div>;
+const mockProjectSwitcher = () => <div>{strProjectSwitcher}</div>;
+const mockManageProjectsButton = () => <div>{strManageProjectsButton}</div>
+const mockPalette = () => <div>{strPalette}</div>;
 
 async function setup(
   appState: AppState,
@@ -62,7 +72,11 @@ async function setup(
     pasteWorkflowUseCase,
   })
   const WorkflowSwitcher = createWorkflowSwitcherComponent({
-    useWorkflowSwitcherViewModel
+    useWorkflowSwitcherViewModel,
+    EditModeToggle: mockEditModeToggle,
+    ManageProjectsButton: mockManageProjectsButton,
+    Palette: mockPalette,
+    ProjectSwitcher: mockProjectSwitcher,
   })
   const comp = render(
     <WorkflowSwitcher/>
@@ -90,6 +104,201 @@ const dragItemId = 'DRAG-ITEM-ID';
 const overItemId = 'OVER-ITEM-ID';
 
 describe('<WorkflowSwitcher />', () => {
+  it('should not display EditModeToggle, when its pos!==TabBar', async() => {
+    await setup(fixtureAppState({
+      ui: {
+        editTogglePos: EditTogglePos.TopBar
+      }
+    }));
+    expect(screen.queryByText(strEditModeToggle)).not.toBeInTheDocument();
+  });
+  it('should display EditModeToggle, when its pos===TabBar', async() => {
+    await setup(fixtureAppState({
+      ui: {
+        editTogglePos: EditTogglePos.TabBarLeft
+      }
+    }));
+    expect(screen.getByText(strEditModeToggle)).toBeInTheDocument();
+  });
+  it('should not display ProjectSwitcher, when its pos!==TabBar', async() => {
+    await setup(fixtureAppState({
+      ui: {
+        projectSwitcher: fixtureProjectSwitcher({
+          pos: ProjectSwitcherPos.TopBar
+        })
+      }
+    }));
+    expect(screen.queryByText(strProjectSwitcher)).not.toBeInTheDocument();
+  });
+  it('should display ProjectSwitcher, when its pos===TabBar', async() => {
+    await setup(fixtureAppState({
+      ui: {
+        projectSwitcher: fixtureProjectSwitcher({
+          pos: ProjectSwitcherPos.TabBarLeft
+        })
+      }
+    }));
+    expect(screen.getByText(strProjectSwitcher)).toBeInTheDocument();
+  });
+  it('should not display ManageProjectsButton, when its pos!==TabBar', async() => {
+    await setup(fixtureAppState({
+      ui: {
+        projectSwitcher: fixtureProjectSwitcher({
+          pos: ProjectSwitcherPos.TopBar
+        })
+      }
+    }));
+    expect(screen.queryByText(strManageProjectsButton)).not.toBeInTheDocument();
+  });
+  it('should display ManageProjectsButton, when its pos===TabBar', async() => {
+    await setup(fixtureAppState({
+      ui: {
+        projectSwitcher: fixtureProjectSwitcher({
+          pos: ProjectSwitcherPos.TabBarLeft
+        })
+      }
+    }));
+    expect(screen.getByText(strManageProjectsButton)).toBeInTheDocument();
+  });
+
+  describe('when edit mode is on', () => {
+    it('should display Palette, when its pos===TabBar, the current project and the current workflow exist', async () => {
+      const workflowId = 'workflow-id';
+      const projectId = 'project-id';
+      await setup(fixtureAppState({
+        entities: {
+          projects: fixtureProjectAInColl({id: projectId, workflowIds: [workflowId], currentWorkflowId: workflowId}),
+          workflows: fixtureWorkflowAInColl({id: workflowId})
+        },
+        ui: {
+          editMode: true,
+          editTogglePos: EditTogglePos.TabBarLeft,
+          projectSwitcher: fixtureProjectSwitcher({
+            projectIds: [projectId],
+            currentProjectId: projectId
+          })
+        }
+      }));
+      expect(screen.getByText(strPalette)).toBeInTheDocument();
+    });
+
+    it('should not display Palette, when its pos!==TabBar, the current project and the current workflow exist', async () => {
+      const workflowId = 'workflow-id';
+      const projectId = 'project-id';
+      await setup(fixtureAppState({
+        entities: {
+          projects: fixtureProjectAInColl({id: projectId, workflowIds: [workflowId], currentWorkflowId: workflowId}),
+          workflows: fixtureWorkflowAInColl({id: workflowId})
+        },
+        ui: {
+          editMode: true,
+          editTogglePos: EditTogglePos.TopBar,
+          projectSwitcher: fixtureProjectSwitcher({
+            projectIds: [projectId],
+            currentProjectId: projectId
+          })
+        }
+      }));
+      expect(screen.queryByText(strPalette)).not.toBeInTheDocument();
+    });
+
+    it('should not display Palette, when there are no projects', async () => {
+      await setup(fixtureAppState({
+        entities: {
+          projects: {},
+          workflows: fixtureWorkflowAInColl()
+        },
+        ui: {
+          editMode: true,
+          editTogglePos: EditTogglePos.TabBarLeft,
+          projectSwitcher: fixtureProjectSwitcher({
+            projectIds: [],
+            currentProjectId: ''
+          })
+        }
+      }));
+      expect(screen.queryByText(strPalette)).not.toBeInTheDocument();
+    });
+
+    it('should not display Palette, when there are no workflows', async () => {
+      const projectId = 'project-id';
+      await setup(fixtureAppState({
+        entities: {
+          projects: fixtureProjectAInColl({id: projectId, workflowIds: [], currentWorkflowId: ''}),
+          workflows: {}
+        },
+        ui: {
+          editMode: true,
+          editTogglePos: EditTogglePos.TabBarLeft,
+          projectSwitcher: fixtureProjectSwitcher({
+            projectIds: [projectId],
+            currentProjectId: projectId
+          })
+        }
+      }));
+      expect(screen.queryByText(strPalette)).not.toBeInTheDocument();
+    });
+
+    it('should not display Palette, when the current project does not exist', async () => {
+      await setup(fixtureAppState({
+        entities: {
+          projects: fixtureProjectAInColl(),
+          workflows: fixtureWorkflowAInColl()
+        },
+        ui: {
+          editMode: true,
+          editTogglePos: EditTogglePos.TabBarLeft,
+          projectSwitcher: fixtureProjectSwitcher({
+            projectIds: ['no such id'],
+            currentProjectId: 'no such id'
+          })
+        }
+      }));
+      expect(screen.queryByText(strPalette)).not.toBeInTheDocument();
+    });
+
+    it('should not display Palette, when the current workflow does not exist', async () => {
+      const projectId = 'project-id';
+      await setup(fixtureAppState({
+        entities: {
+          projects: fixtureProjectAInColl({id: projectId, workflowIds: ['no-such-id'], currentWorkflowId: 'no-such-id'}),
+          workflows: fixtureWorkflowAInColl()
+        },
+        ui: {
+          editMode: true,
+          editTogglePos: EditTogglePos.TabBarLeft,
+          projectSwitcher: fixtureProjectSwitcher({
+            projectIds: [projectId],
+            currentProjectId: projectId
+          })
+        }
+      }));
+      expect(screen.queryByText(strPalette)).not.toBeInTheDocument();
+    });
+  })
+
+  describe('when edit mode is off', () => {
+    it('should not display Palette', async () => {
+      const workflowId = 'workflow-id';
+      const projectId = 'project-id';
+      await setup(fixtureAppState({
+        entities: {
+          projects: fixtureProjectAInColl({id: projectId, workflowIds: [workflowId], currentWorkflowId: workflowId}),
+          workflows: fixtureWorkflowAInColl({id: workflowId})
+        },
+        ui: {
+          editMode: false,
+          editTogglePos: EditTogglePos.TabBarLeft,
+          projectSwitcher: fixtureProjectSwitcher({
+            projectIds: [projectId],
+            currentProjectId: projectId
+          })
+        }
+      }));
+      expect(screen.queryByText(strPalette)).not.toBeInTheDocument();
+    });
+  })
+
   describe('when current project does not exist', () => {
     it('should not display a tablist', async () => {
       await setup(fixtureAppState({}));
@@ -205,8 +414,8 @@ describe('<WorkflowSwitcher />', () => {
       const elButton = screen.getByRole('button', {name: /add workflow/i});
       fireEvent.click(elButton);
 
-      expect(addWorkflowUseCase).toBeCalledTimes(1);
-      expect(addWorkflowUseCase).toBeCalledWith();
+      expect(addWorkflowUseCase).toHaveBeenCalledTimes( 1);
+      expect(addWorkflowUseCase).toHaveBeenCalledWith();
     })
 
     it('should not display the Name input field in tabs on init', async () => {
@@ -488,8 +697,8 @@ describe('<WorkflowSwitcher />', () => {
 
       await userEvent.type(nameInput, addToName);
 
-      expect(renameWorkflowUseCase).toBeCalledTimes(1);
-      expect(renameWorkflowUseCase).toBeCalledWith(newWorkflowId, 'Workflow 3' + addToName)
+      expect(renameWorkflowUseCase).toHaveBeenCalledTimes( 1);
+      expect(renameWorkflowUseCase).toHaveBeenCalledWith(newWorkflowId, 'Workflow 3' + addToName)
     })
 
 
@@ -672,8 +881,8 @@ describe('<WorkflowSwitcher />', () => {
     //   const elButton = screen.getByRole('button', {name: /workflow settings/i});
     //   fireEvent.click(elButton);
 
-    //   expect(openWorkflowSettingsUseCase).toBeCalledTimes(1);
-    //   expect(openWorkflowSettingsUseCase).toBeCalledWith(idWA);
+    //   expect(openWorkflowSettingsUseCase).toHaveBeenCalledTimes( 1);
+    //   expect(openWorkflowSettingsUseCase).toHaveBeenCalledWith(idWA);
     // })
 
     it('should call the delete workflow usecase with right params, when clicking the Delete Workflow button', async () => {
@@ -702,8 +911,8 @@ describe('<WorkflowSwitcher />', () => {
       const elButton = screen.getByRole('button', {name: /delete workflow/i});
       fireEvent.click(elButton);
 
-      expect(deleteWorkflowUseCase).toBeCalledTimes(1);
-      expect(deleteWorkflowUseCase).toBeCalledWith(idWA);
+      expect(deleteWorkflowUseCase).toHaveBeenCalledTimes( 1);
+      expect(deleteWorkflowUseCase).toHaveBeenCalledWith(idWA);
     })
 
     it('should set "aria-selected=true" for the current workflow tab', async () => {
@@ -1131,8 +1340,8 @@ describe('<WorkflowSwitcher />', () => {
 
     fireEvent.click(elSelected);
 
-    expect(switchWorkflowUseCase).toBeCalledTimes(1);
-    expect(switchWorkflowUseCase).toBeCalledWith(idP, idWA);
+    expect(switchWorkflowUseCase).toHaveBeenCalledTimes( 1);
+    expect(switchWorkflowUseCase).toHaveBeenCalledWith(idP, idWA);
   });
 
   it('should call a drag use case with right params, when start dragging a tab and edit mode is on', async () => {
@@ -1163,8 +1372,8 @@ describe('<WorkflowSwitcher />', () => {
 
     fireEvent.dragStart(elDrag);
 
-    expect(dragWorkflowFromWorkflowSwitcherUseCase).toBeCalledTimes(1);
-    expect(dragWorkflowFromWorkflowSwitcherUseCase).toBeCalledWith(idP, dragItemId);
+    expect(dragWorkflowFromWorkflowSwitcherUseCase).toHaveBeenCalledTimes( 1);
+    expect(dragWorkflowFromWorkflowSwitcherUseCase).toHaveBeenCalledWith(idP, dragItemId);
   });
 
   it('should not call a drag use case , when start dragging a tab and edit mode is off', async () => {
@@ -1195,7 +1404,7 @@ describe('<WorkflowSwitcher />', () => {
 
     fireEvent.dragStart(elDrag);
 
-    expect(dragWorkflowFromWorkflowSwitcherUseCase).not.toBeCalled();
+    expect(dragWorkflowFromWorkflowSwitcherUseCase).not.toHaveBeenCalled();
   });
 
   it('should call a drag over/leave use case with right params, when dragging an item in/over/out Workflow Switcher', async () => {
@@ -1226,18 +1435,18 @@ describe('<WorkflowSwitcher />', () => {
     const elOver = screen.getByRole('tablist');
 
     fireEvent.dragEnter(elOver);
-    expect(dragLeaveTargetUseCase).toBeCalledTimes(0);
-    expect(dragOverWorkflowSwitcherUseCase).toBeCalledTimes(1);
+    expect(dragLeaveTargetUseCase).toHaveBeenCalledTimes( 0);
+    expect(dragOverWorkflowSwitcherUseCase).toHaveBeenCalledTimes( 1);
 
     fireEvent.dragOver(elOver);
-    expect(dragLeaveTargetUseCase).toBeCalledTimes(0);
-    expect(dragOverWorkflowSwitcherUseCase).toBeCalledTimes(2);
+    expect(dragLeaveTargetUseCase).toHaveBeenCalledTimes( 0);
+    expect(dragOverWorkflowSwitcherUseCase).toHaveBeenCalledTimes( 2);
 
     fireEvent.dragLeave(elOver);
-    expect(dragLeaveTargetUseCase).toBeCalledTimes(1);
-    expect(dragOverWorkflowSwitcherUseCase).toBeCalledTimes(2);
+    expect(dragLeaveTargetUseCase).toHaveBeenCalledTimes( 1);
+    expect(dragOverWorkflowSwitcherUseCase).toHaveBeenCalledTimes( 2);
 
-    expect(dragLeaveTargetUseCase).toBeCalledWith();
+    expect(dragLeaveTargetUseCase).toHaveBeenCalledWith();
     expect(dragOverWorkflowSwitcherUseCase.mock.calls).toEqual([
       [null],
       [null]
@@ -1271,19 +1480,19 @@ describe('<WorkflowSwitcher />', () => {
     const elOver = screen.getAllByRole('tab')[1];
 
     fireEvent.dragEnter(elOver);
-    expect(dragOverWorkflowSwitcherUseCase).toBeCalledTimes(1);
+    expect(dragOverWorkflowSwitcherUseCase).toHaveBeenCalledTimes( 1);
 
     fireEvent.dragOver(elOver);
-    expect(dragOverWorkflowSwitcherUseCase).toBeCalledTimes(2);
+    expect(dragOverWorkflowSwitcherUseCase).toHaveBeenCalledTimes( 2);
 
     fireEvent.dragLeave(elOver);
-    expect(dragLeaveTargetUseCase).toBeCalledTimes(1);
+    expect(dragLeaveTargetUseCase).toHaveBeenCalledTimes( 1);
 
     expect(dragOverWorkflowSwitcherUseCase.mock.calls).toEqual([
       [overItemId],
       [overItemId]
     ]);
-    expect(dragLeaveTargetUseCase).toBeCalledWith();
+    expect(dragLeaveTargetUseCase).toHaveBeenCalledWith();
   });
 
   it('should call a drag end use case with right params, when end dragging a tab', async () => {
@@ -1313,8 +1522,8 @@ describe('<WorkflowSwitcher />', () => {
 
     fireEvent.dragEnd(elDrag);
 
-    expect(dragEndUseCase).toBeCalledTimes(1);
-    expect(dragEndUseCase).toBeCalledWith();
+    expect(dragEndUseCase).toHaveBeenCalledTimes( 1);
+    expect(dragEndUseCase).toHaveBeenCalledWith();
   });
 
   it('should call a drop use case with right params, when dropping an item over Workflow Switcher', async () => {
@@ -1344,8 +1553,8 @@ describe('<WorkflowSwitcher />', () => {
     const elOver = screen.getByRole('tablist');
 
     fireEvent.drop(elOver);
-    expect(dropOnWorkflowSwitcherUseCase).toBeCalledTimes(1);
-    expect(dropOnWorkflowSwitcherUseCase).toBeCalledWith(idP, null);
+    expect(dropOnWorkflowSwitcherUseCase).toHaveBeenCalledTimes( 1);
+    expect(dropOnWorkflowSwitcherUseCase).toHaveBeenCalledWith(idP, null);
   });
 
   it('should call a drop use case with right params, when dropping an item over Workflow Switcher tab', async () => {
@@ -1374,7 +1583,7 @@ describe('<WorkflowSwitcher />', () => {
     const elOver = screen.getAllByRole('tab')[1];
 
     fireEvent.drop(elOver);
-    expect(dropOnWorkflowSwitcherUseCase).toBeCalledTimes(1);
-    expect(dropOnWorkflowSwitcherUseCase).toBeCalledWith(idP, overItemId);
+    expect(dropOnWorkflowSwitcherUseCase).toHaveBeenCalledTimes( 1);
+    expect(dropOnWorkflowSwitcherUseCase).toHaveBeenCalledWith(idP, overItemId);
   });
 })

@@ -11,6 +11,10 @@ export function fixtureSettings(settings: Partial<Settings>): Settings {
     sessionScope: 'prj',
     url: 'https://some.url/',
     autoReload: 0,
+    injectedCSS: '',
+    injectedJS: '',
+    userAgent: '',
+    zoom: 100,
     ...settings
   }
 }

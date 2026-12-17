@@ -4,7 +4,7 @@
  */
 
 import { render, screen } from '@testing-library/react';
-import { createManageProjectsButtonViewModelHook, createManageProjectsButtonComponent } from '@/ui/components/topBar/manageProjectsButton'
+import { createManageProjectsButtonViewModelHook, createManageProjectsButtonComponent } from '@/ui/components/manageProjectsButton'
 import userEvent from '@testing-library/user-event';
 
 async function setup() {
@@ -36,6 +36,6 @@ describe('<ManageProjectsButton />', () => {
 
     await userEvent.click(screen.getByRole('button', {name: /manage projects/i}));
 
-    expect(openProjectManagerUseCase).toBeCalledTimes(1);
+    expect(openProjectManagerUseCase).toHaveBeenCalledTimes( 1);
   })
 })

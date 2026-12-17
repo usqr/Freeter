@@ -28,7 +28,15 @@ describe('writeBookmarkIntoClipboardUseCase()', () => {
 
     useCase(testTitle, testUrl);
 
-    expect(clipboardProviderMock.writeBookmark).toBeCalledTimes(1);
-    expect(clipboardProviderMock.writeBookmark).toBeCalledWith(testTitle, testUrl);
+    expect(clipboardProviderMock.writeBookmark).toHaveBeenCalledTimes(1);
+    expect(clipboardProviderMock.writeBookmark).toHaveBeenCalledWith(testTitle, testUrl);
+  });
+
+  it('should reject when writeBookmark() of clipboardProvider rejects', async () => {
+    const err = new Error('clipboard error');
+    const { useCase, clipboardProviderMock } = setup();
+    jest.mocked(clipboardProviderMock.writeBookmark).mockRejectedValue(err);
+
+    await expect(useCase('test title', 'test://url')).rejects.toBe(err);
   });
 })

@@ -7,7 +7,7 @@ import { ReactComponent, SettingsEditorReactComponentProps, WidgetApi, WidgetRea
 import { render, fireEvent, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { fixtureProcessInfoLinux } from '@testscommon/base/fixtures/process';
-import { useState } from 'react';
+import { JSX, useState } from 'react';
 
 function setupSut<T>(
   compFactory: (settings: T, setVal: (newVal: T) => void, sharedState: SharedState) => JSX.Element,
@@ -90,6 +90,7 @@ export function setupWidgetSut<T>(reactComp: ReactComponent<WidgetReactComponent
   const widgetApi: WidgetApi = {
     updateActionBar: mockWidgetApi.updateActionBar || jest.fn(),
     setContextMenuFactory: mockWidgetApi.setContextMenuFactory || jest.fn(),
+    exposeApi: mockWidgetApi.exposeApi || jest.fn(),
     clipboard: {
       writeBookmark: jest.fn(),
       writeText: jest.fn(),
@@ -118,6 +119,10 @@ export function setupWidgetSut<T>(reactComp: ReactComponent<WidgetReactComponent
     terminal: {
       execCmdLines: jest.fn(),
       ...mockWidgetApi.terminal
+    },
+    widgets: {
+      getWidgetsInCurrentWorkflow: jest.fn(),
+      ...mockWidgetApi.widgets
     }
   };
   return {

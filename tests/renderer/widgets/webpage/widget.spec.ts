@@ -5,7 +5,7 @@
 
 import { Settings, SettingsSessionPersist, SettingsSessionScope } from '@/widgets/webpage/settings';
 import { widgetComp } from '@/widgets/webpage/widget'
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import { SetupWidgetSutOptional, setupWidgetSut } from '@tests/widgets/setupSut'
 import { fixtureSettings } from './fixtures';
 import { WidgetEnv, EntityId } from '@/widgets/appModules';
@@ -93,7 +93,7 @@ describe('Webpage Widget', () => {
     it('should be empty, if url is invalid after prefixing with the https://', () => {
       const { webview } = setupWebpageWidgetSut(fixtureSettings({ url: ':' }));
 
-      expect(webview).toHaveAttribute('src', '');
+      expect(webview).not.toHaveAttribute('src');
     })
   })
   describe('webview partition attribute', () => {
@@ -127,5 +127,41 @@ describe('Webpage Widget', () => {
         expect(webview).toHaveAttribute('partition', expectedPartition);
       }
     )
+  })
+
+  describe('zoom setting', () => {
+    function fireDomReady(webview: Element) {
+      const setZoomFactor = jest.fn();
+      Object.assign(webview, {
+        setZoomFactor,
+        executeJavaScript: jest.fn(),
+        insertCSS: jest.fn(async () => 'css-key'),
+        removeInsertedCSS: jest.fn(),
+        canGoBack: () => false,
+        canGoForward: () => false,
+        getURL: () => '',
+        isLoading: () => false,
+      });
+      act(() => {
+        webview.dispatchEvent(new Event('dom-ready'));
+      });
+      return setZoomFactor;
+    }
+
+    it('should set the zoom factor on dom-ready', () => {
+      const { webview } = setupWebpageWidgetSut(fixtureSettings({ url: 'https://some.url/', zoom: 150 }));
+
+      const setZoomFactor = fireDomReady(webview);
+
+      expect(setZoomFactor).toHaveBeenCalledWith(1.5);
+    })
+
+    it('should not set the zoom factor on dom-ready, if zoom is 0', () => {
+      const { webview } = setupWebpageWidgetSut(fixtureSettings({ url: 'https://some.url/', zoom: 0 }));
+
+      const setZoomFactor = fireDomReady(webview);
+
+      expect(setZoomFactor).not.toHaveBeenCalled();
+    })
   })
 })
